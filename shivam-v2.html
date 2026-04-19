@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shivam — Just a Random Guy On Internet</title>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,300;0,6..96,400;1,6..96,300&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #030303;
+  --paper: #F5F0E8;
+  --silver: #A3A3A3;
+  --accent: #C8A97E;
+}
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: 'Bodoni Moda', serif;
+  cursor: none;
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+* { box-sizing: border-box; }
+
+/* ── DAGGER CURSOR ── */
+#cur {
+  position: fixed;
+  width: 44px; height: 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F5F0E8' stroke-width='0.5'%3E%3Cpath d='M2 2 L9 16 M2 2 L16 9'/%3E%3Cline x1='2' y1='2' x2='12' y2='12' stroke-width='0.25'/%3E%3Cline x1='7' y1='18' x2='18' y2='7' stroke-width='1'/%3E%3Cline x1='12' y1='12' x2='21' y2='21' stroke-width='0.7'/%3E%3Ccircle cx='22' cy='22' r='0.8' fill='%23F5F0E8'/%3E%3C/svg%3E");
+  background-size: cover;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-1px, -1px);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  mix-blend-mode: difference;
+}
+body:has(a:hover) #cur,
+body:has(.slice-item:hover) #cur,
+body:has(.card:hover) #cur {
+  transform: translate(-1px, -1px) scale(0.9) rotate(-15deg);
+}
+
+/* ── BACKGROUND ── */
+#gl { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.noise {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  opacity: 0.04; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  padding: 40px 60px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 50;
+}
+.nav-left {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; letter-spacing: 0.3em;
+  color: var(--paper); text-transform: uppercase; font-weight: 300;
+}
+.nav-right {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; letter-spacing: 0.3em;
+  color: rgba(245,240,232,0.35); text-transform: uppercase; font-weight: 300;
+}
+
+/* ── PAGES ── */
+.page { display: none; position: relative; z-index: 10; min-height: 100vh; }
+.page.active { display: flex; }
+
+/* ── HOME — SLICE MENU ── */
+#page-home {
+  align-items: center;
+  justify-content: center;
+  padding: 100px 0;
+}
+.slice-container {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 2vh; width: 100%;
+}
+.slice-item {
+  position: relative;
+  display: flex; justify-content: center; align-items: center;
+  width: 100%; padding: 10px 0; cursor: none;
+}
+.slice-text {
+  position: relative;
+  font-family: 'Bodoni Moda', serif;
+  font-size: clamp(50px, 9vw, 140px);
+  font-weight: 300; letter-spacing: -0.02em;
+  color: var(--paper); text-transform: uppercase;
+  line-height: 1; text-align: center;
+}
+.slice-text::before {
+  content: '';
+  position: absolute; top: 50%; left: -10%; width: 120%; height: 1px;
+  background: var(--paper);
+  transform: scaleX(0); transform-origin: center;
+  transition: transform 0.6s cubic-bezier(0.16,1,0.3,1), opacity 0.6s ease;
+  opacity: 0.2; z-index: 4; pointer-events: none;
+}
+.slice-item:hover .slice-text::before { transform: scaleX(1); opacity: 0; }
+.slice-top, .slice-bottom { transition: transform 0.8s cubic-bezier(0.16,1,0.3,1); pointer-events: none; }
+.slice-top { clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%); }
+.slice-bottom { position: absolute; top: 0; left: 0; right: 0; clip-path: polygon(0 50%, 100% 50%, 100% 100%, 0 100%); }
+.slice-item:hover .slice-top { transform: translateY(-30px); }
+.slice-item:hover .slice-bottom { transform: translateY(30px); }
+.slice-content {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex; gap: 16px;
+  opacity: 0; filter: blur(5px);
+  transition: all 0.6s cubic-bezier(0.16,1,0.3,1) 0.1s;
+  z-index: 5; pointer-events: none;
+}
+.slice-item:hover .slice-content { opacity: 1; filter: blur(0); pointer-events: auto; }
+.btn-link {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; letter-spacing: 0.15em;
+  color: var(--paper); text-decoration: none;
+  padding: 10px 24px;
+  border: 1px solid rgba(245,240,232,0.15);
+  border-radius: 40px;
+  transition: all 0.4s ease;
+  backdrop-filter: blur(10px);
+  background: rgba(255,255,255,0.01);
+  text-transform: uppercase; cursor: none; white-space: nowrap;
+}
+.btn-link:hover { background: var(--paper); color: var(--ink); transform: translateY(-2px); }
+.btn-link.page-btn { cursor: none; }
+
+/* ── INNER PAGES SHARED ── */
+.inner-page {
+  flex-direction: column;
+  padding: 140px 60px 80px;
+  min-height: 100vh;
+}
+.back-btn {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase;
+  color: rgba(245,240,232,0.35); cursor: none;
+  display: inline-flex; align-items: center; gap: 12px;
+  margin-bottom: 60px;
+  transition: color 0.3s ease;
+  background: none; border: none; padding: 0;
+}
+.back-btn::before { content: '←'; }
+.back-btn:hover { color: var(--paper); }
+.page-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; letter-spacing: 0.4em; text-transform: uppercase;
+  color: rgba(245,240,232,0.3); margin-bottom: 20px;
+}
+.page-title {
+  font-family: 'Bodoni Moda', serif;
+  font-size: clamp(60px, 11vw, 150px);
+  font-weight: 300; letter-spacing: -0.03em;
+  line-height: 0.88; text-transform: uppercase;
+  margin-bottom: 80px;
+}
+.page-title em { font-style: italic; color: var(--accent); }
+
+/* ── DIVIDER ── */
+.rule { width: 100%; height: 1px; background: rgba(245,240,232,0.07); margin: 0; }
+
+/* ── ABOUT PAGE ── */
+.about-grid {
+  display: grid; grid-template-columns: 1fr 1.4fr; gap: 80px;
+  align-items: start; max-width: 1200px;
+}
+.mono-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; letter-spacing: 0.35em; text-transform: uppercase;
+  color: rgba(245,240,232,0.25); margin-bottom: 20px; display: block;
+}
+.portrait{
+  width:100%;
+  aspect-ratio:2/3;
+  border:1px solid rgba(245,240,232,0.07);
+  position:relative;
+  overflow:hidden;
+  background:rgba(245,240,232,0.015);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.portrait-img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  filter: grayscale(100%) contrast(115%);
+  transition: transform 0.7s ease, filter 0.7s ease;
+}
+
+.portrait:hover .portrait-img{
+  transform:scale(1.06);
+  filter: grayscale(20%) contrast(120%);
+}
+
+.portrait-overlay{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(
+    to top,
+    rgba(0,0,0,0.65),
+    rgba(0,0,0,0.05),
+    rgba(0,0,0,0.25)
+  );
+  pointer-events:none;
+}
+
+.portrait-tag{
+  position:absolute;
+  bottom:20px;
+  left:20px;
+  font-family:'DM Mono', monospace;
+  font-size:9px;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  color:rgba(245,240,232,0.85);
+  z-index:2;
+}
+.about-bio {
+  font-size: clamp(16px, 1.8vw, 22px);
+  font-weight: 300; line-height: 1.7;
+  color: rgba(245,240,232,0.7); margin-bottom: 40px;
+}
+.about-bio em { font-style: italic; color: var(--paper); }
+.stat-row {
+  display: flex; gap: 0;
+  border: 1px solid rgba(245,240,232,0.07);
+  margin-bottom: 40px;
+}
+.stat-cell {
+  flex: 1; padding: 20px 24px;
+  border-right: 1px solid rgba(245,240,232,0.07);
+}
+.stat-cell:last-child { border-right: none; }
+.stat-num {
+  font-size: clamp(24px, 3vw, 40px); font-weight: 300;
+  color: var(--paper); line-height: 1;
+  font-family: 'Bodoni Moda', serif;
+}
+.stat-num.gold { color: var(--accent); }
+.stat-lbl {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: rgba(245,240,232,0.25); margin-top: 6px;
+}
+.tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase;
+  padding: 7px 16px; border: 1px solid rgba(245,240,232,0.1);
+  border-radius: 20px; color: rgba(245,240,232,0.4);
+  transition: all 0.3s ease; cursor: none;
+}
+.tag:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── MUSIC PAGE ── */
+.music-artist {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 32px 0; border-bottom: 1px solid rgba(245,240,232,0.07);
+  cursor: none; transition: padding-left 0.5s cubic-bezier(0.16,1,0.3,1);
+}
+.music-artist:hover { padding-left: 20px; }
+.artist-left { display: flex; align-items: baseline; gap: 28px; }
+.artist-num { font-family: 'DM Mono', monospace; font-size: 10px; color: rgba(245,240,232,0.2); }
+.artist-name {
+  font-size: clamp(28px, 5vw, 72px); font-weight: 300;
+  letter-spacing: -0.02em; line-height: 1;
+}
+.artist-genre {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: rgba(245,240,232,0.25);
+}
+.artist-bar { width: 100px; height: 1px; background: rgba(245,240,232,0.08); position: relative; }
+.artist-fill {
+  position: absolute; inset: 0; background: var(--accent);
+  transition: transform 0.7s cubic-bezier(0.16,1,0.3,1);
+  transform-origin: left;
+}
+.music-artist:hover .artist-fill { transform: scaleX(1) !important; }
+.live-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+  display: inline-block; margin-right: 10px;
+  animation: blink 1.4s ease infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.1} }
+
+/* ── HOBBIES PAGE ── */
+.hobby-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; }
+.card {
+  position: relative; padding: 48px 40px;
+  border: 1px solid rgba(245,240,232,0.07);
+  overflow: hidden; cursor: none;
+  transition: border-color 0.4s ease;
+  min-height: 280px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.card:hover { border-color: rgba(245,240,232,0.18); }
+.card::after {
+  content: ''; position: absolute; bottom: 0; left: 0;
+  width: 0; height: 1px; background: var(--accent);
+  transition: width 0.6s cubic-bezier(0.16,1,0.3,1);
+}
+.card:hover::after { width: 100%; }
+.card-glow {
+  position: absolute; inset: 0; opacity: 0;
+  transition: opacity 0.6s ease; pointer-events: none;
+}
+.card:hover .card-glow { opacity: 1; }
+.card.gaming .card-glow { background: radial-gradient(circle at 80% 20%, rgba(126,154,200,0.07), transparent 60%); }
+.card.music .card-glow { background: radial-gradient(circle at 20% 80%, rgba(200,169,126,0.07), transparent 60%); }
+.card.ai .card-glow { background: radial-gradient(circle at 50% 0%, rgba(150,220,180,0.05), transparent 60%); }
+.card.sleep .card-glow { background: radial-gradient(circle at 80% 80%, rgba(200,126,200,0.05), transparent 60%); }
+.card-icon { font-size: 32px; margin-bottom: 28px; display: block; }
+.card-title { font-size: clamp(28px, 4vw, 48px); font-weight: 300; margin-bottom: 16px; }
+.card-desc { font-family: 'DM Mono', monospace; font-size: 10px; line-height: 1.9; color: rgba(245,240,232,0.35); }
+.card-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+.card-tag {
+  font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--accent);
+  padding: 4px 10px; border: 1px solid rgba(200,169,126,0.2); border-radius: 10px;
+}
+
+/* ── ROUTINE PAGE ── */
+.routine-item {
+  display: flex; gap: 50px; align-items: flex-start;
+  padding: 28px 0 28px 0;
+  border-bottom: 1px solid rgba(245,240,232,0.07);
+  cursor: none; position: relative;
+  transition: padding-left 0.5s cubic-bezier(0.16,1,0.3,1);
+}
+.routine-item:hover { padding-left: 18px; }
+.r-time {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 0.2em; color: rgba(245,240,232,0.25);
+  white-space: nowrap; min-width: 100px; padding-top: 5px;
+}
+.r-title { font-size: clamp(20px, 3vw, 36px); font-weight: 300; margin-bottom: 8px; }
+.r-note { font-family: 'DM Mono', monospace; font-size: 10px; line-height: 1.9; color: rgba(245,240,232,0.3); }
+.r-emoji { position: absolute; right: 0; top: 28px; font-size: 22px; opacity: 0.4; transition: opacity 0.3s; }
+.routine-item:hover .r-emoji { opacity: 0.9; }
+
+/* ── COFFEE PAGE ── */
+.coffee-wrap {
+  display: flex; gap: 100px; align-items: center;
+  border: 1px solid rgba(245,240,232,0.07);
+  padding: 60px; max-width: 900px;
+}
+.cup-grid { display: flex; flex-wrap: wrap; gap: 10px; max-width: 260px; }
+.cup { font-size: 26px; cursor: none; transition: transform 0.3s ease, filter 0.3s ease; }
+.cup:hover { transform: scale(1.5) rotate(-12deg); filter: brightness(1.6); }
+.cup.empty { opacity: 0.1; }
+.coffee-count-num {
+  font-size: clamp(80px, 14vw, 140px); font-weight: 300;
+  line-height: 1; color: var(--accent); font-style: italic;
+}
+.coffee-count-lbl {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 0.25em; text-transform: uppercase;
+  color: rgba(245,240,232,0.3); margin-top: 10px;
+}
+.add-coffee {
+  margin-top: 32px;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: rgba(245,240,232,0.3);
+  padding: 12px 28px; border: 1px solid rgba(245,240,232,0.1);
+  background: transparent; cursor: none;
+  transition: all 0.3s ease;
+}
+.add-coffee:hover { border-color: var(--accent); color: var(--accent); }
+.clock-box {
+  border: 1px solid rgba(245,240,232,0.07);
+  padding: 40px 48px; display: inline-block; margin-top: 40px;
+}
+.clock-num {
+  font-size: clamp(50px, 8vw, 100px); font-weight: 300;
+  letter-spacing: 0.05em; font-style: italic; color: var(--paper);
+  font-family: 'Bodoni Moda', serif; line-height: 1;
+}
+.clock-lbl {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 0.3em; text-transform: uppercase;
+  color: rgba(245,240,232,0.2); margin-top: 12px;
+}
+
+/* ── FOOTER ── */
+.footer-note {
+  position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%);
+  font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.2em;
+  color: rgba(245,240,232,0.2); text-transform: uppercase;
+  z-index: 50; pointer-events: none;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+@keyframes riseIn { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+.page.active .page-title { animation: riseIn 1s cubic-bezier(0.16,1,0.3,1) 0.1s both; }
+.page.active .back-btn { animation: riseIn 0.8s ease 0s both; }
+.page.active .about-grid,
+.page.active .music-list,
+.page.active .hobby-grid,
+.page.active .routine-list,
+.page.active .coffee-wrap { animation: riseIn 1s ease 0.3s both; }
+.slice-item { opacity: 0; animation: riseIn 1s ease forwards; }
+.slice-item:nth-child(1){animation-delay:0.05s}
+.slice-item:nth-child(2){animation-delay:0.15s}
+.slice-item:nth-child(3){animation-delay:0.25s}
+.slice-item:nth-child(4){animation-delay:0.35s}
+.slice-item:nth-child(5){animation-delay:0.45s}
+
+@media(max-width:800px) {
+  nav { padding: 28px 24px; }
+  .inner-page { padding: 120px 24px 60px; }
+  .about-grid { grid-template-columns: 1fr; gap: 40px; }
+  .hobby-grid { grid-template-columns: 1fr; }
+  .coffee-wrap { flex-direction: column; gap: 40px; padding: 36px; }
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div class="noise"></div>
+<canvas id="gl"></canvas>
+
+<nav>
+  <div class="nav-left">Shivam</div>
+  <div class="nav-right" id="nav-right">Designed by shixvxm · All Rights Reserved.</div>
+</nav>
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div class="page active" id="page-home">
+  <main style="position:relative;z-index:10;width:100%;display:flex;align-items:center;justify-content:center;padding:100px 0;">
+    <div class="slice-container">
+
+      <div class="slice-item">
+        <div class="slice-text">
+          <div class="slice-top">ABOUT</div>
+          <div class="slice-bottom">ABOUT</div>
+        </div>
+        <div class="slice-content">
+          <button class="btn-link page-btn" onclick="goTo('about')">Who I Am</button>
+          
+        </div>
+      </div>
+
+      <div class="slice-item">
+        <div class="slice-text">
+          <div class="slice-top">MUSIC</div>
+          <div class="slice-bottom">MUSIC</div>
+        </div>
+        <div class="slice-content">
+          <button class="btn-link page-btn" onclick="goTo('music')">On Repeat</button>
+          
+        </div>
+      </div>
+
+      <div class="slice-item">
+        <div class="slice-text">
+          <div class="slice-top">HOBBIES</div>
+          <div class="slice-bottom">HOBBIES</div>
+        </div>
+        <div class="slice-content">
+          
+          <button class="btn-link page-btn" onclick="goTo('hobbies')">What I Do</button>
+        </div>
+      </div>
+
+      <div class="slice-item">
+        <div class="slice-text">
+          <div class="slice-top">ROUTINE</div>
+          <div class="slice-bottom">ROUTINE</div>
+        </div>
+        <div class="slice-content">
+          <button class="btn-link page-btn" onclick="goTo('routine')">A Day in Life</button>
+          
+        </div>
+      </div>
+
+      <div class="slice-item">
+        <div class="slice-text">
+          <div class="slice-top">COFFEE</div>
+          <div class="slice-bottom">COFFEE</div>
+        </div>
+        <div class="slice-content">
+          <button class="btn-link page-btn" onclick="goTo('coffee')">Live Count</button>
+          
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════════ ABOUT ═══════════════ -->
+<div class="page" id="page-about">
+  <div class="inner-page">
+    <button class="back-btn" onclick="goTo('home')">Back</button>
+    <div class="page-eyebrow">01 - About Me?</div>
+    <h1 class="page-title">Just<br><em>a Random</em><br> Guy On<br>Internet.</h1>
+    <div class="about-grid">
+      <div>
+  <span class="mono-label">Portrait</span>
+  <div class="portrait">
+    <img src="IMG_9125.jpg" alt="Shivam" class="portrait-img">
+    <div class="portrait-tag">Shivam</div>
+  </div>
+</div>
+      </div>
+      <div>
+        <div class="stat-row">
+          <div class="stat-cell">
+            <div class="stat-num gold">22</div>
+            <div class="stat-lbl">Years old</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-num" id="clock-stat">--:--</div>
+            <div class="stat-lbl">Current Time</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-num gold">Infinite</div>
+            <div class="stat-lbl">Problems Solved</div>
+          </div>
+        </div>
+        <p class="about-bio">
+          I'm <em>Shivam</em> — 22 years old, born and raised in India. I avoid meet (social vegan, not preachy about it), run on coffee, and get genuinely excited about AI and what the future looks like.
+          <br><br>
+          I'm a <em>night owl</em> by nature and by choice. My best hours are somewhere between midnight and 4am when the rest of the World is quiet and I can actually think. I could theoretically sleep 25 hours a day — I just never get the chance.
+        </p>
+        <div class="tag-cloud">
+          <span class="tag">Social Vegan</span>
+          <span class="tag">Night Owl</span>
+          <span class="tag">AI Enthusiast</span>
+          <span class="tag">Coffee Addict</span>
+          <span class="tag">Sleep Deprived</span>
+          <span class="tag">Song Writer</span>
+          <span class="tag">Futurist</span>
+          <span class="tag">Gamer</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MUSIC ═══════════════ -->
+<div class="page" id="page-music">
+  <div class="inner-page">
+    <button class="back-btn" onclick="goTo('home')">Back</button>
+    <div class="page-eyebrow">02 — Music</div>
+    <h1 class="page-title">Artists<br>I <em>live</em><br>inside.</h1>
+    <div style="margin-bottom:32px;">
+      <span style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:rgba(245,240,232,0.25);">
+        <span class="live-dot"></span>On repeat · all day · especially at 3am
+      </span>
+    </div>
+    <div class="music-list" style="max-width:900px;">
+      <div class="music-artist">
+        <div class="artist-left">
+          <span class="artist-num">01</span>
+          <span class="artist-name">Aditya Rikhari</span>
+        </div>
+        <span class="artist-genre">Ek aag lagi hai seene mein
+Aur tu barsaat ka paani hai
+Thoda bheegun tujh mein toh phir sambhal paaun</span>
+        <div class="artist-bar"><div class="artist-fill" style="transform:scaleX(0.95)"></div></div>
+      </div>
+      <div class="music-artist">
+        <div class="artist-left">
+          <span class="artist-num">02</span>
+          <span class="artist-name">Darshan Rawal</span>
+        </div>
+        <span class="artist-genre">Abhi abhi to mile the, Phir juda ho gaye, Kya thi meri khataa, Tum sazaa ho gaye. </span>
+        <div class="artist-bar"><div class="artist-fill" style="transform:scaleX(0.88)"></div></div>
+      </div>
+      <div class="music-artist">
+        <div class="artist-left">
+          <span class="artist-num">03</span>
+          <span class="artist-name">Karan Aujla</span>
+        </div>
+        <span class="artist-genre">"Utte Dekh! Ohde Utte Dekh, Utte Kaun? Utte Main!" 
+</span>
+        <div class="artist-bar"><div class="artist-fill" style="transform:scaleX(0.92)"></div></div>
+      </div>
+      <div class="music-artist">
+        <div class="artist-left">
+          <span class="artist-num">04</span>
+          <span class="artist-name">Anuv Jain</span>
+        </div>
+        <span class="artist-genre">Phir aate kyun yahaan karne aankhon mein ho baarish? Ab aaye toh thehar jao na.</span>
+        <div class="artist-bar"><div class="artist-fill" style="transform:scaleX(0.85)"></div></div>
+      </div>
+    </div>
+    <div style="margin-top:60px;max-width:600px;">
+      <p style="font-family:'DM Mono',monospace;font-size:10px;line-height:2;color:rgba(245,240,232,0.25);">
+        Anuv Jain for 3am when the city is dead quiet. Karan Aujla when I need energy. Aditya Rikhari and Darshan Rawal fill everything in between. If you know, you know.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ HOBBIES ═══════════════ -->
+<div class="page" id="page-hobbies">
+  <div class="inner-page">
+    <button class="back-btn" onclick="goTo('home')">Back</button>
+    <div class="page-eyebrow">03 — Hobbies</div>
+    <h1 class="page-title">What I<br>actually<br><em>do.</em></h1>
+    <div class="hobby-grid">
+      <div class="card gaming">
+        <div class="card-glow"></div>
+        <div>
+          <span class="card-icon">🎮</span>
+          <div class="card-title">Gaming</div>
+          <div class="card-desc">Games are simulated worlds — and I'm curious about all of them. Strategy, open world, anything with depth. Best sessions happen after midnight.</div>
+        </div>
+        <div class="card-tags">
+          <span class="card-tag">Strategy</span>
+          <span class="card-tag">Open World</span>
+          <span class="card-tag">Late Nights</span>
+        </div>
+      </div>
+      <div class="card ai">
+        <div class="card-glow"></div>
+        <div>
+          <span class="card-icon">🤖</span>
+          <div class="card-title">AI & Tech</div>
+          <div class="card-desc">The main obsession. LLMs, agents, the singularity — if it involves machine intelligence I've been down that rabbit hole at 2am. The future is being built right now and I want in.</div>
+        </div>
+        <div class="card-tags">
+          <span class="card-tag">LLMs</span>
+          <span class="card-tag">Automation</span>
+          <span class="card-tag">Futurism</span>
+        </div>
+      </div>
+      <div class="card music">
+        <div class="card-glow"></div>
+        <div>
+          <span class="card-icon">🎵</span>
+          <div class="card-title">Music</div>
+          <div class="card-desc">Always something playing. Indie Hindi and Punjabi mostly. I don't just listen — I Make Music. Music is the texture of whatever I'm doing.</div>
+        </div>
+        <div class="card-tags">
+          <span class="card-tag">Indie Hindi</span>
+          <span class="card-tag">Punjabi</span>
+          <span class="card-tag">Always On</span>
+        </div>
+      </div>
+      <div class="card sleep">
+        <div class="card-glow"></div>
+        <div>
+          <span class="card-icon">🌙</span>
+          <div class="card-title">Sleeping (aspirational)</div>
+          <div class="card-desc">I could sleep 25 hours a day. Theoretically. In practice I'm sleep deprived, running on coffee, and fully nocturnal. The dream (pun intended) remains alive.</div>
+        </div>
+        <div class="card-tags">
+          <span class="card-tag">Night Owl</span>
+          <span class="card-tag">4AM Specialist</span>
+          <span class="card-tag">Coffee Dependent</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ROUTINE ═══════════════ -->
+<div class="page" id="page-routine">
+  <div class="inner-page">
+    <button class="back-btn" onclick="goTo('home')">Back</button>
+    <div class="page-eyebrow">04 — Routine</div>
+    <h1 class="page-title">A day<br>in the<br><em>life.</em></h1>
+    <div class="routine-list" style="max-width:800px;">
+      <div class="routine-item">
+        <div class="r-time">~7:00 AM</div>
+        <div>
+          <div class="r-title">Wake Up. Reluctantly.</div>
+          <div class="r-note">Several alarms. A negotiation. The alarm wins eventually.</div>
+        </div>
+        <span class="r-emoji">😴</span>
+      </div>
+      <div class="routine-item">
+        <div class="r-time">12:15 PM</div>
+        <div>
+          <div class="r-title">Work+Coffee</div>
+          <div class="r-note">Not optional. Strong, black. This is medicine.</div>
+        </div>
+        <span class="r-emoji">☕</span>
+      </div>
+      <div class="routine-item">
+        <div class="r-time">1:00 PM</div>
+        <div>
+          <div class="r-title">Overthinking Phase 1</div>
+          <div class="r-note">What am i doing in my life?</div>
+        </div>
+        <span class="r-emoji">📱</span>
+      </div>
+      <div class="routine-item">
+        <div class="r-time">3:00 PM</div>
+        <div>
+          <div class="r-title">Coffee #2 · Actually Be Productive</div>
+          <div class="r-note">Reading, building, exploring. The caffeinated window opens.</div>
+        </div>
+        <span class="r-emoji">💻</span>
+      </div>
+      <div class="routine-item">
+        <div class="r-time">10:00 PM</div>
+        <div>
+          <div class="r-title">Gaming + Music Session</div>
+          <div class="r-note">Karan Aujla or Anuv Jain on shuffle. Brain finally warmed up.</div>
+        </div>
+        <span class="r-emoji">🎮</span>
+      </div>
+      <div class="routine-item">
+        <div class="r-time">12:00 AM</div>
+        <div>
+          <div class="r-title">Peak Hours Begin</div>
+          <div class="r-note">World sleeps. I don't. Best thinking happens here.</div>
+        </div>
+        <span class="r-emoji">🌙</span>
+      </div>
+      <div class="routine-item">
+        <div class="r-time">3:00 AM</div>
+        <div>
+          <div class="r-title">Overthinking Era Begins.</div>
+          <div class="r-note">Spiritually necessary.</div>
+        </div>
+        <span class="r-emoji">☕</span>
+      </div>
+      <div class="routine-item">
+        <div class="r-time">~4:00 AM</div>
+        <div>
+          <div class="r-title">Sleep. Finally.</div>
+          <div class="r-note">Sun's rising. Cycle repeats tomorrow.</div>
+        </div>
+        <span class="r-emoji">🌅</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ COFFEE ═══════════════ -->
+<div class="page" id="page-coffee">
+  <div class="inner-page">
+    <button class="back-btn" onclick="goTo('home')">Back</button>
+    <div class="page-eyebrow">05 — Live Stats</div>
+    <h1 class="page-title">Coffee<br>&amp; <em>Time.</em></h1>
+    <div class="coffee-wrap">
+      <div class="cup-grid" id="cup-grid"></div>
+      <div>
+        <div class="coffee-count-num" id="cof-num">3</div>
+        <div class="coffee-count-lbl">Coffees today</div>
+        <button class="add-coffee" onclick="addCoffee()">+ Had another one</button>
+      </div>
+    </div>
+    <div class="clock-box" style="margin-top:48px;">
+      <div class="clock-num" id="big-clock">--:--</div>
+      <div class="clock-lbl">Current time · Thankyou For Stalking.</div>
+    </div>
+    <div style="margin-top:40px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.2em;color:rgba(245,240,232,0.15);text-transform:uppercase;">
+      Designed By Shixvxm - All Rights Reserved 
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER TAG -->
+<div class="footer-note" id="footer-note">Designed By SHIXVXM.</div>
+
+<script>
+/* ── CURSOR ── */
+const cur = document.getElementById('cur');
+document.addEventListener('mousemove', e => {
+  cur.style.left = e.clientX + 'px';
+  cur.style.top = e.clientY + 'px';
+});
+
+/* ── WEBGL ── */
+const canvas = document.getElementById('gl');
+const gl = canvas.getContext('webgl');
+let W, H;
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; gl.viewport(0,0,W,H); }
+resize(); window.addEventListener('resize', resize);
+const vs = `attribute vec2 a; void main(){gl_Position=vec4(a,0,1);}`;
+const fs = `precision highp float;
+uniform float t; uniform vec2 res; uniform vec2 mouse;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),u.x),u.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*noise(p);p*=2.1;a*=.5;}return v;}
+void main(){
+  vec2 uv=gl_FragCoord.xy/res; vec2 st=uv*2.-1.; st.x*=res.x/res.y;
+  vec2 m=(mouse/res)*2.-1.; m.x*=res.x/res.y; float d=length(st-m);
+  vec2 q=vec2(fbm(st+t*.01),fbm(st+vec2(1.7,9.2)+t*.012));
+  vec2 r=vec2(fbm(st+3.*q+vec2(.4+t*.015)),fbm(st+3.*q+vec2(8.2+t*.01)));
+  float f=fbm(st+2.5*r);
+  vec3 col=mix(vec3(0.015,0.015,0.018),vec3(0.04,0.04,0.05),clamp(f*f*3.,0.,1.));
+  col=mix(col,vec3(0.09,0.09,0.1),clamp(length(q)*0.5,0.,1.));
+  col=mix(col,vec3(0.06,0.06,0.07),clamp(length(r)*0.3,0.,1.));
+  col+=vec3(0.45,0.38,0.25)*0.07*exp(-d*d*7.);
+  float vig=smoothstep(1.8,0.3,length(st)*0.9); col*=vig;
+  gl_FragColor=vec4(col,1.);
+}`;
+function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); return s; }
+const prog = gl.createProgram();
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs));
+gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
+gl.linkProgram(prog); gl.useProgram(prog);
+const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+const aL = gl.getAttribLocation(prog,'a'); gl.enableVertexAttribArray(aL); gl.vertexAttribPointer(aL,2,gl.FLOAT,false,0,0);
+const uT = gl.getUniformLocation(prog,'t'), uR = gl.getUniformLocation(prog,'res'), uM = gl.getUniformLocation(prog,'mouse');
+let mx = 0, my = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+let t0 = performance.now();
+(function frame() {
+  const t = (performance.now()-t0)/1000;
+  gl.uniform1f(uT,t); gl.uniform2f(uR,W,H); gl.uniform2f(uM,mx,H-my);
+  gl.drawArrays(gl.TRIANGLES,0,3); requestAnimationFrame(frame);
+})();
+
+/* ── PAGE NAVIGATION ── */
+function goTo(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('page-'+id);
+  target.classList.add('active');
+  window.scrollTo(0,0);
+  // Update footer
+  const footerMap = {
+    home: 'SHIXVXM',
+    about: 'SHIXVXM',
+    music: 'SHIXVXM',
+    hobbies: 'SHIXVXM',
+    routine: 'SHIXVXM',
+    coffee: 'SHIXVXM'
+  };
+  document.getElementById('footer-note').textContent = footerMap[id] || '';
+  // Update nav right
+  const navMap = {
+    home: 'Designed by shixvxm · All Rights Reserved.',
+    about: 'Shixvxm',
+    music: 'Music Arena.',
+    hobbies: 'My Hobbies.',
+    routine: 'Night Owl Protocol',
+    coffee: 'ADD A COFFEE'
+  };
+  document.getElementById('nav-right').textContent = navMap[id] || '';
+}
+
+/* ── CLOCK ── */
+function updateClock() {
+  const now = new Date();
+  const ist = new Date(now.toLocaleString('en-US', {timeZone:'Asia/Kolkata'}));
+  const h = String(ist.getHours()).padStart(2,'0');
+  const m = String(ist.getMinutes()).padStart(2,'0');
+  const time = h+':'+m;
+  const clockStat = document.getElementById('clock-stat');
+  const bigClock = document.getElementById('big-clock');
+  if(clockStat) clockStat.textContent = time;
+  if(bigClock) bigClock.textContent = time;
+}
+updateClock(); setInterval(updateClock, 10000);
+
+/* ── COFFEE COUNTER ── */
+let coffeeCount = 3;
+function renderCups() {
+  const grid = document.getElementById('cup-grid');
+  const num = document.getElementById('cof-num');
+  if(!grid) return;
+  grid.innerHTML = '';
+  for(let i=0;i<12;i++){
+    const c = document.createElement('span');
+    c.className = 'cup' + (i >= coffeeCount ? ' empty' : '');
+    c.textContent = '☕';
+    grid.appendChild(c);
+  }
+  if(num) num.textContent = coffeeCount;
+}
+renderCups();
+function addCoffee(){
+  if(coffeeCount<12) coffeeCount++;
+  renderCups();
+  const num = document.getElementById('cof-num');
+  if(num){ num.style.transform='scale(1.15)'; num.style.transition='transform 0.2s ease'; setTimeout(()=>num.style.transform='',300); }
+}
+</script>
+</body>
+</html>
